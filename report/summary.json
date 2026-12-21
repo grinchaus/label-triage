@@ -1,0 +1,45 @@
+{
+  "votes": 511000,
+  "unfiltered_votes": 514200,
+  "changed_after_filtering": 12,
+  "single_view_accuracy": 0.926,
+  "train_size": 2000,
+  "train_disputed": 120,
+  "pool_size": 8000,
+  "pool_disputed": 483,
+  "paired_bootstrap_repeats": 2000,
+  "recall_differences": [
+    {
+      "reviews": 400,
+      "comparison": "Logistic ranker minus Low confidence",
+      "ci95": [
+        -0.008387,
+        0.063028
+      ]
+    },
+    {
+      "reviews": 400,
+      "comparison": "Logistic ranker minus Six-view entropy",
+      "ci95": [
+        0.014635,
+        0.075511
+      ]
+    },
+    {
+      "reviews": 800,
+      "comparison": "Logistic ranker minus Low confidence",
+      "ci95": [
+        -0.018192,
+        0.065315
+      ]
+    },
+    {
+      "reviews": 800,
+      "comparison": "Logistic ranker minus Six-view entropy",
+      "ci95": [
+        -0.042259,
+        0.036221
+      ]
+    }
+  ]
+}

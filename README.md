@@ -1,0 +1,66 @@
+# Label Triage
+
+A reviewer can inspect 400 of 8,000 photos. Which ones should go first?
+
+This experiment predicts where people are likely to disagree about a photo's class. On a held-out CIFAR-10H pool, a logistic regression found **87 disputed photos in 400 reviews**, compared with **76** for low classifier confidence and **24.15** expected from random selection. At 800 reviews a simpler rule edged ahead.
+
+![Share of disputed photos found versus review budget for three ranking methods and the random expectation](report/recall.png)
+
+## Run it locally
+
+Tested with Python 3.14 on Apple Silicon, using three CPU threads for PyTorch. The first run uses `curl` to download about 184 MB of data and weights, in addition to Python packages. No GPU or API key is required.
+
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python benchmark.py
+python inbox.py --demo --take 24
+```
+
+Open `local/demo.html` to inspect the first 24 photos. Each card lets you reveal human votes **after** the queue has been ranked. The full queue is in `local/queue.csv`. The benchmark regenerates [metrics](report/metrics.csv), [split sensitivity](report/splits.csv), [bootstrap intervals](report/summary.json) and the figure. Downloads and predictions stay in `.cache/`.
+
+To rank a folder of unlabeled JPEG, PNG or WebP images, run the following after the benchmark.
+
+```bash
+python inbox.py --folder ./photos --take 20
+```
+
+Inspect `local/inbox.html` or `local/inbox.csv`. The model sees a 32 × 32 crop and recognizes the ten CIFAR classes. The score determines order. Its calibration and transfer to other domains have not been evaluated.
+
+## Results
+
+A photo is **disputed** if the most popular class gets **strictly less than 80%** of valid votes. This is a working definition for prioritizing review. People can disagree even when the original label is perfectly reasonable.
+
+The main split contains 483 disputed photos among 8,000 candidates. Each cell below counts disputed photos in the first *k* reviews. The random row gives the exact expectation, *k* × 483 / 8,000.
+
+| Queue | 80 reviews | 400 | 800 | 1,600 |
+|---|---:|---:|---:|---:|
+| Random | 4.83 | 24.15 | 48.30 | 96.60 |
+| Low confidence | 14 | 76 | 140 | 257 |
+| Single-view entropy | 13 | 68 | 138 | 255 |
+| View disagreement | 11 | 73 | 146 | 263 |
+| Six-view entropy | 15 | 66 | **153** | **268** |
+| Logistic ranker | **21** | **87** | 151 | 266 |
+
+At 400 reviews the ranker reaches 21.75% precision (87 / 400) and 18.01% recall (87 / 483). That yields 3.60 times the expected random count. The other 396 disputed photos remain outside the shortlist.
+
+**Does the advantage hold up?** Across ten overlapping splits (seeds 42–51), the ranker found a mean of 86.6 disputed photos at 400 reviews, ahead of low confidence (76.7) and six-view entropy (69.4) on all ten. These splits measure sensitivity to the training set and share many images.
+
+On the main split, the paired 95% bootstrap interval for the recall difference against low confidence at 400 reviews spans −0.84 to +6.30 percentage points. At 800 reviews the difference against six-view entropy spans −4.23 to +3.62 points. Both include zero. The bootstrap resamples the same pool indices for both queues 2,000 times, recomputes the top *k* and holds the fitted model fixed.
+
+## Method
+
+1. **Check the data.** [sources.py](sources.py) verifies SHA-256 digests, rejects duplicate pixel arrays and checks the original class on every ordinary trial against the CIFAR-10 test index. The raw CSV has 514,200 votes after dropping attention checks. Excluding the 16 participants who answered fewer than eight of ten checks correctly reproduces all 511,000 votes in the official count matrix, element by element. Filtering changes the disputed status of 12 photos. The experiment uses the official counts.
+2. **Freeze the image classifier.** [vision.py](vision.py) runs a pretrained CIFAR-10 ResNet-20 with the [checkpoint's normalization](https://github.com/chenyaofo/image-classification-codebase/issues/5). Single-view accuracy matches the published 92.60%. Each photo also gets a horizontal flip and four two-pixel shifts with reflected edges.
+3. **Fit a ranking model.** [review.py](review.py) splits the 10,000 images by original CIFAR class with seed 42. A standardized logistic regression learns from 2,000 photos, including 120 disputed ones. Inputs are single-view entropy, entropy of the mean prediction, Jensen–Shannon divergence between views, mean and standard deviation of confidence, the top-two probability gap of the mean prediction, and a one-hot predicted class. The classifier weights stay fixed.
+4. **Evaluate the queue.** The remaining 8,000 photos supply no human votes to the ranker. Baselines sort by 1 − maximum probability, entropy of one view, disagreement between views, or entropy of the mean prediction. Ties favor lower image indices. The reported budget counts one review per shortlisted photo and excludes the initial 2,000 labeled examples.
+
+This is an offline prioritization experiment. It does not measure the effect of correcting labels, retraining a classifier or changing the annotation process. A different consensus threshold or reviewer population could change the ordering of methods.
+
+## Sources and terms
+
+- [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), Alex Krizhevsky, Vinod Nair and Geoffrey Hinton. Only the binary test batch is read.
+- [CIFAR-10H](https://github.com/jcpeterson/cifar-10h), Joshua C. Peterson, Ruairidh M. Battleday, Thomas L. Griffiths and Olga Russakovsky. [*Human uncertainty makes classification more robust*](https://arxiv.org/abs/1908.07086), ICCV 2019. Votes were aggregated into consensus indicators and review metrics. The annotation data and derived reports are available for noncommercial use under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- [Yaofo Chen's pretrained models](https://github.com/chenyaofo/pytorch-cifar-models), checkpoint `cifar10_resnet20-4118986f.pt`. The checkpoint, photos and individual votes are downloaded locally and excluded from this repository.
