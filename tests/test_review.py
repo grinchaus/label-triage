@@ -15,6 +15,14 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             disputed(np.array([[0, 0]]))
 
+    def test_audit_threshold_is_strict_and_configurable(self):
+        votes = np.array([[7, 3], [8, 2], [9, 1]])
+        np.testing.assert_array_equal(disputed(votes, threshold=70), [False, False, False])
+        np.testing.assert_array_equal(disputed(votes, threshold=90), [True, True, False])
+        for invalid in (0, 101, 0.8):
+            with self.assertRaises(ValueError):
+                disputed(votes, threshold=invalid)
+
     def test_attention_filter_and_index_alignment(self):
         rows = []
         for user, correct in [("A", 8), ("B", 7)]:

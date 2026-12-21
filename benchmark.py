@@ -94,6 +94,14 @@ def comparisons(scores, target):
     return results
 
 
+def thresholds(scores, pool_votes):
+    """Keep rankings fixed and change only the audit definition of disagreement."""
+    for pct in (70, 80, 90):
+        target = disputed(pool_votes, threshold=pct)
+        for row in evaluate(scores, target):
+            yield dict(threshold_pct=pct, disputed=int(target.sum()), **row)
+
+
 def run(cache, output):
     import torch
 
@@ -134,6 +142,7 @@ def run(cache, output):
     )
     output.mkdir(parents=True, exist_ok=True)
     write_csv(output / "metrics.csv", rows)
+    write_csv(output / "thresholds.csv", list(thresholds(scores, votes[pool])))
     write_csv(output / "splits.csv", sensitivity(probs, votes, labels))
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     chart(output / "recall.png", scores, target)

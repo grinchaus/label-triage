@@ -15,11 +15,13 @@ SINGLE = "Single-view entropy"
 RANDOM = "Random expectation"
 
 
-def disputed(votes):
-    """Strictly below 80% majority support. Integer arithmetic preserves the boundary."""
+def disputed(votes, *, threshold=80):
+    """Compare vote shares to an integer percentage without floating point rounding."""
+    if type(threshold) is not int or not 1 <= threshold <= 100:
+        raise ValueError("Expected a percentage between 1 and 100")
     if np.any(votes < 0) or np.any(votes.sum(axis=1) == 0):
         raise ValueError("Each image requires a nonempty vote distribution")
-    return 5 * votes.max(axis=1) < 4 * votes.sum(axis=1)
+    return 100 * votes.max(axis=1) < threshold * votes.sum(axis=1)
 
 
 def split(labels, seed=42):

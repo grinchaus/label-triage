@@ -50,6 +50,18 @@ At 400 reviews the ranker reaches 21.75% precision (87 / 400) and 18.01% recall 
 
 On the main split, the paired 95% bootstrap interval for the recall difference against low confidence at 400 reviews spans −0.84 to +6.30 percentage points. At 800 reviews the difference against six-view entropy spans −4.23 to +3.62 points. Both include zero. The bootstrap resamples the same pool indices for both queues 2,000 times, recomputes the top *k* and holds the fitted model fixed.
 
+## If agreement means something different
+
+The reviewer might prefer to flag only severe disagreement, or to check borderline cases too. The [threshold audit](report/thresholds.csv) changes the evaluation rule while keeping the fitted model and every queue fixed. Training still uses the 80% threshold. All counts below use the same 400 review slots on the same split.
+
+| Leading vote share | Disputed in pool | Random expectation | Low confidence | Logistic ranker |
+| --- | ---: | ---: | ---: | ---: |
+| Below 70% | 264 | 13.20 | 52 | 56 |
+| Below 80% | 483 | 24.15 | 76 | 87 |
+| Below 90% | 983 | 49.15 | 132 | 154 |
+
+The ranker stays ahead of low confidence at these three cutoffs. The gap narrows to four photos for severe disagreement, and the ranker misses 208 of those 264 cases. A review queue this short cannot catch most disputed labels.
+
 ## Method
 
 1. **Check the data.** [sources.py](sources.py) verifies SHA-256 digests, rejects duplicate pixel arrays and checks the original class on every ordinary trial against the CIFAR-10 test index. The raw CSV has 514,200 votes after dropping attention checks. Excluding the 16 participants who answered fewer than eight of ten checks correctly reproduces all 511,000 votes in the official count matrix, element by element. Filtering changes the disputed status of 12 photos. The experiment uses the official counts.
