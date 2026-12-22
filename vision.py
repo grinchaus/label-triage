@@ -1,5 +1,6 @@
 """CPU inference for the CIFAR-10 ResNet-20 checkpoint from Yaofo Chen."""
 
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -40,8 +41,12 @@ def views(x):
 
 
 @torch.inference_mode()
-def predict(images: np.ndarray, path: Path, batch_size: int = 128) -> np.ndarray:
+def predict(images: np.ndarray, path: Path, batch_size: int = 128,
+            *, view_range: tuple[int, int] = (0, 6)) -> np.ndarray:
     """Return class probabilities in image, view, class order."""
+    start, stop = view_range
+    if not 0 <= start < stop <= 6:
+        raise ValueError("Expected a non-empty view range within [0, 6)")
     weights = torch.load(path, map_location="cpu", weights_only=True)
     mean = torch.tensor([0.4914, 0.4822, 0.4465]).view(1, 3, 1, 1)
     # Match the checkpoint's training transform, including the per-image stds.
@@ -49,6 +54,6 @@ def predict(images: np.ndarray, path: Path, batch_size: int = 128) -> np.ndarray
     batches = []
     for batch in torch.from_numpy(images).split(batch_size):
         x = (batch.float() / 255.0 - mean) / std
-        scores = torch.stack([logits(view, weights) for view in views(x)], dim=1)
+        scores = torch.stack([logits(view, weights) for view in islice(views(x), start, stop)], dim=1)
         batches.append(scores.double().softmax(dim=-1).numpy())
     return np.concatenate(batches)

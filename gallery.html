@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label Triage · Review queue</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153447;--muted:#4a6474;--teal:#007769;--line:#d6e2e4;--mint:#e1f4ef}
+body{margin:0;color:var(--ink);background:#f5f8f8;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,93%);margin:38px auto}
+header,nav,.photo,.baseline,.filters{display:flex;align-items:center;gap:12px}
+header,nav{justify-content:space-between;flex-wrap:wrap}
+header{color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:12px}
+header b{color:var(--teal);letter-spacing:.08em}
+header span{overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.4vw,48px);letter-spacing:-.04em;line-height:1.13;margin:28px 0 12px}
+p,small,nav{color:var(--muted)}
+main>p{max-width:84ch}
+.note{font-size:14px;color:var(--teal);margin-top:8px}
+nav{margin:22px 0 14px;gap:10px;font-size:14px}
+.filters{gap:7px;flex-wrap:wrap}
+button{color:var(--ink);border-radius:8px;padding:8px 12px;font:inherit;background:white;border:1px solid #aec1c9}
+button,summary{cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #e59944;outline-offset:3px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));align-items:start;gap:14px}
+article{min-width:0;background:white;border:1px solid var(--line);border-radius:15px;padding:18px}
+article header{justify-content:start;padding-bottom:10px}
+article header b{font-size:16px;letter-spacing:0}
+.photo{margin:15px 0;gap:16px}
+img{image-rendering:pixelated;border-radius:8px}
+h2{font-size:21px;letter-spacing:-.02em;line-height:1.25;margin-bottom:7px;overflow-wrap:anywhere}
+small{font-size:13px;font-weight:450;letter-spacing:0}
+.photo p{font-size:14px}
+strong{color:var(--ink)}
+.baseline{gap:5px;background:#f1f5f7;border-radius:7px;padding:8px 10px;font-size:13px;flex-wrap:wrap}
+.baseline span{margin-left:auto;font-weight:550}
+article[data-match="both"] .baseline{background:var(--mint);color:#00695c}
+details{margin-top:12px;font-size:14px}
+summary{font-weight:600}
+.audit{border-top:1px solid var(--line);padding-top:12px}
+.audit summary{color:var(--teal)}
+.audit strong{display:block;margin:10px 0 4px}
+table{width:100%;margin-top:10px;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{font-weight:450;padding:6px 3px;border-top:1px solid var(--line)}
+thead th{color:var(--muted);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+meter{width:40%;height:13px;vertical-align:middle;accent-color:var(--teal)}
+.switch{background:#fff1df;color:#843c12}
+@media(max-width:500px){main{margin:20px auto}article{padding:14px}nav{font-size:13px}button{padding:6px 8px}meter{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><b>LABEL TRIAGE</b><span>ResNet-20 · {{size}} images · {{take}} reviews</span></header>
+<h1>Which images deserve a second look?</h1>
+<p>Compare the learned queue with the {{take}} lowest-confidence originals. Each card shows the top
+two classes by mean score across six views. Open the predictions to see where the winner changes.
+The rank score estimates human disagreement and may be poorly calibrated.</p>
+<p class="note">{{note}}</p>
+<nav aria-label="Review queue">
+  <div class="filters" role="group" aria-label="Selection overlap">
+    <button data-filter="all" aria-pressed="true">All {{take}}</button>
+    <button data-filter="new" aria-pressed="false">Learned only · {{new}}</button>
+    <button data-filter="both" aria-pressed="false">Both · {{overlap}}</button>
+  </div>
+  <span id="status" role="status">Showing {{take}} of {{take}}</span>
+</nav>
+<div id="cards">{{cards}}</div>
+</main>
+<script>
+"use strict";
+const cards = [...document.querySelectorAll("article")];
+const buttons = document.querySelectorAll("[data-filter]");
+for (const button of buttons) {
+  const match = card => button.dataset.filter === "all" || button.dataset.filter === card.dataset.match;
+  button.disabled = !cards.some(match);
+  button.onclick = () => {
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = !match(card);
+      if (!card.hidden) count++;
+    }
+    for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+    document.getElementById("status").textContent = "Showing " + count + " of " + cards.length;
+  };
+}
+</script>
+</body>
+</html>

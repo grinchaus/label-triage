@@ -1,0 +1,9 @@
+before,after,reviews,replaced,gained,lost,net,recall_delta_pp,ci95_low_pp,ci95_high_pp
+Confidence 1,Matched 1,400,221,41,41,0,0.0,-3.125,3.878
+Matched 1,Matched 2,400,189,43,37,6,1.242,-2.045,4.591
+Matched 1,Matched 6,400,143,28,27,1,0.207,-2.72,3.273
+Matched 6,Full 6,400,75,21,11,10,2.07,-0.21,4.573
+Full 1,Full 6,400,166,37,26,11,2.277,-0.648,5.521
+Full 2,Full 6,400,155,33,30,3,0.621,-1.927,3.751
+Full 2,Cascade,400,151,34,31,3,0.621,-2.413,3.463
+Full 6,Cascade,400,36,11,11,0,0.0,-2.088,1.2

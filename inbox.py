@@ -14,6 +14,8 @@ from review import LEARNED, disputed, order, rankers, split
 from sources import COUNTS, IMAGES, WEIGHTS, fetch, test_batch
 
 CLASSES = ("airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck")
+# Order in vision.views. Directions describe the image content after cropping.
+VIEWS = ("Original", "Flip", "Down 2 px", "Up 2 px", "Right 2 px", "Left 2 px")
 SUFFIXES = {".png", ".jpeg", ".jpg", ".webp"}
 
 
@@ -34,6 +36,10 @@ def load_folder(folder):
 def shortlist(names, predictions, scores, take):
     if take < 1:
         raise ValueError("The review budget must be positive")
+    # Rank the entire candidate pool before slicing the learned queue.
+    confidence = predictions[:, 0].max(axis=1)
+    baseline_rank = np.empty(len(scores), dtype=int)
+    baseline_rank[order(1 - confidence)] = np.arange(1, len(scores) + 1)
     selected = order(scores)[:take]
     rows = []
     for rank, i in enumerate(selected, 1):
@@ -43,6 +49,9 @@ def shortlist(names, predictions, scores, take):
             "rank": rank, "image": names[i], "score": round(float(scores[i]), 8),
             "top_class": CLASSES[first], "runner_up": CLASSES[second],
             "views_for_top": int(np.count_nonzero(p.argmax(axis=1) == first)),
+            "low_confidence_rank": int(baseline_rank[i]),
+            "original_class": CLASSES[p[0].argmax()],
+            "original_confidence": round(float(confidence[i]), 8),
         })
     return selected, rows
 
@@ -53,46 +62,70 @@ def thumbnail(image):
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-def render(rows, images, votes, pool_size):
-    # Human votes are joined only after the ranks are fixed.
+def prediction_table(probs):
+    """Show the same winning class across all columns, even when a view flips."""
+    leader = probs.mean(axis=0).argmax()
+    body = []
+    for name, view in zip(VIEWS, probs, strict=True):
+        winner = view.argmax()
+        pct = view[leader]
+        changed = ' class="switch"' if winner != leader else ""
+        body.append(
+            f'<tr{changed}><th scope="row">{name}</th><td>{CLASSES[winner]}</td>'
+            f'<td><meter value="{pct:.8f}" min="0" max="1"></meter> {pct:.1%}</td></tr>'
+        )
+    return (
+        '<details class="inspect"><summary>Compare six predictions</summary>'
+        f'<table><thead><tr><th>View</th><th>Winner</th><th>Score for {CLASSES[leader]}</th>'
+        f'</tr></thead><tbody>{"".join(body)}</tbody></table></details>'
+    )
+
+
+def vote_panel(votes):
+    # This is deliberately separate from both ranking methods.
+    counts = " · ".join(f"{CLASSES[j]} {votes[j]}" for j in np.argsort(-votes) if votes[j])
+    result = "Disputed" if disputed(votes[None, :])[0] else "Consensus"
+    return (
+        f'<details class="audit"><summary>Reveal votes</summary>'
+        f'<strong>{result} · {votes.max() / votes.sum():.0%} agreement</strong>'
+        f'<p>{counts}</p></details>'
+    )
+
+
+def render(rows, images, votes, pool_size, predictions):
+    """Render only the selected inputs, already ordered by learned rank."""
     cards = []
-    for i, row in enumerate(rows):
-        detail = ""
-        if votes is not None:
-            v = votes[i]
-            result = "Disputed" if 5 * v.max() < 4 * v.sum() else "Consensus"
-            counts = " · ".join(f"{CLASSES[j]} {v[j]}" for j in np.argsort(-v) if v[j])
-            detail = (f"<details><summary>Reveal votes</summary><strong>{result} · "
-                      f"{v.max() / v.sum():.0%} agreement</strong><p>{counts}</p></details>")
+    overlap = 0
+    for i, (row, image, probs) in enumerate(zip(rows, images, predictions, strict=True)):
+        baseline = row["low_confidence_rank"]
+        shared = baseline <= len(rows)
+        overlap += shared
+        panel = vote_panel(votes[i]) if votes is not None else ""
         cards.append(f"""
-        <article><header>#{row['rank']:02d} <span>{escape(row['image'])}</span></header>
-        <div><img alt="Model input" src="{thumbnail(images[i])}" width="96" height="96">
-        <section><b>{row['top_class']}</b> then {row['runner_up']}<br>
-        {row['views_for_top']} / 6 views favor {row['top_class']}<br>
-        Rank score <strong>{row['score']:.3f}</strong></section></div>{detail}</article>""")
-    note = ("CIFAR-10H · Open a card to check whether the leading human label got under 80% of votes."
-            if votes is not None else "Local folder · Model trained on CIFAR-10H. Scores may not transfer.")
-    style = """
-    *{box-sizing:border-box}body{margin:0 auto;padding:32px 4vw;max-width:1280px;
-    background:#f6f7f5;color:#163334;font:15px/1.55 system-ui,sans-serif}
-    h1{font-size:clamp(25px,4vw,40px);margin:4px 0 8px;letter-spacing:-.04em}
-    small,strong,summary{color:#006d5b;font-weight:650}small{letter-spacing:.14em}
-    main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
-    gap:16px;margin-top:24px;align-items:start}
-    article{border:1px solid #d5e0dc;border-radius:12px;padding:18px;background:white}
-    div,header{display:flex;align-items:center;gap:16px}header{justify-content:space-between;
-    font:13px monospace;color:#456464;margin-bottom:16px}span{overflow-wrap:anywhere}
-    img{border-radius:8px;image-rendering:pixelated}b{font-size:18px}
-    details{border-top:1px solid #e5eceb;margin-top:16px;padding-top:12px}
-    summary{cursor:pointer}details[open] summary{margin-bottom:8px}p{margin:4px 0}
-    """
-    return (f'<!doctype html><html lang="en"><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>Label Triage · Review queue</title><style>{style}</style>'
-            f'<body><small>LABEL TRIAGE / REVIEW QUEUE</small>'
-            f'<h1>Reviewing {len(rows):,} of {pool_size:,} images</h1>'
-            f'<p>{note}</p><p>Higher scores get earlier review. Scores are not calibrated probabilities.</p>'
-            f'<main>{"".join(cards)}</main></body></html>')
+        <article data-match="{'both' if shared else 'new'}">
+          <header><b>#{row['rank']:02d}</b> <span>{escape(row['image'])}</span></header>
+          <div class="photo">
+            <img alt="Model input" src="{thumbnail(image)}" width="96" height="96">
+            <div><h2>{row['top_class']} <small>then {row['runner_up']}</small></h2>
+            <p>{row['views_for_top']} / 6 views agree</p>
+            <p>Rank score <strong>{row['score']:.3f}</strong></p></div>
+          </div>
+          <div class="baseline">Low confidence <b>#{baseline:,}</b>
+            <span>{'In both' if shared else 'Outside top ' + format(len(rows), ',')}</span></div>
+          {prediction_table(probs)}{panel}
+        </article>""")
+    note = (
+        "CIFAR-10H · A photo is disputed if the most popular class gets under 80% of votes."
+        if votes is not None else
+        "Local folder · Scores may not transfer beyond CIFAR-10H. No votes are available."
+    )
+    template = Path(__file__).with_name("gallery.html").read_text(encoding="utf-8")
+    return (template.replace("{{size}}", f"{pool_size:,}")
+            .replace("{{take}}", f"{len(rows):,}")
+            .replace("{{overlap}}", f"{overlap:,}")
+            .replace("{{new}}", f"{len(rows) - overlap:,}")
+            .replace("{{note}}", note)
+            .replace("{{cards}}", "".join(cards)))
 
 
 def run(folder, take, cache, out):
@@ -120,7 +153,7 @@ def run(folder, take, cache, out):
     scores = rankers(probs[train], disputed(votes[train]), predictions)[LEARNED]
     selected, rows = shortlist(names, predictions, scores, take)
     audit = votes[pool[selected]] if folder is None else None
-    page = render(rows, images[selected], audit, len(names))
+    page = render(rows, images[selected], audit, len(names), predictions[selected])
     out.mkdir(exist_ok=True, parents=True)
     with (out / f"{prefix}.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0], lineterminator="\n")

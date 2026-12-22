@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "predictions": {
+    "training": 12000,
+    "pool_original": 8000,
+    "pool_extra": 8000
+  },
+  "pool_size": 8000,
+  "found": {
+    "80": 20,
+    "400": 87,
+    "800": 155,
+    "1600": 250
+  }
+}
