@@ -1,0 +1,11 @@
+seed,source,target,before,after,reviews,replaced,gained,lost,net,recall_delta_pp,ci95_low_pp,ci95_high_pp
+42,ResNet-20,MobileNetV2,Source model,Transfer,400,255,53,53,0,0.0,-3.782,3.77
+42,ResNet-20,MobileNetV2,Low confidence,Transfer,400,239,46,48,-2,-0.414,-3.839,3.463
+42,ResNet-20,MobileNetV2,Six-view entropy,Transfer,400,155,34,26,8,1.656,-1.302,4.431
+42,ResNet-20,MobileNetV2,Transfer,New scaler,400,6,2,2,0,0.0,-0.884,0.849
+42,ResNet-20,MobileNetV2,Transfer,Refit,400,115,21,20,1,0.207,-2.954,2.581
+42,MobileNetV2,ResNet-20,Source model,Transfer,400,260,49,50,-1,-0.207,-3.409,4.09
+42,MobileNetV2,ResNet-20,Low confidence,Transfer,400,292,58,47,11,2.277,-1.025,6.494
+42,MobileNetV2,ResNet-20,Six-view entropy,Transfer,400,244,57,36,21,4.348,1.039,8.219
+42,MobileNetV2,ResNet-20,Transfer,New scaler,400,8,2,2,0,0.0,-1.01,0.673
+42,MobileNetV2,ResNet-20,Transfer,Refit,400,126,27,27,0,0.0,-2.667,2.569

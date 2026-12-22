@@ -1,0 +1,101 @@
+seed,source,target,method,disputed,found_80,found_400,found_800,found_1600,ap
+42,ResNet-20,MobileNetV2,Low confidence,483,19,89,155,253,0.157806
+42,ResNet-20,MobileNetV2,Six-view entropy,483,13,79,160,260,0.16007
+42,ResNet-20,MobileNetV2,Transfer,483,17,87,153,257,0.161791
+42,ResNet-20,MobileNetV2,New scaler,483,18,87,151,257,0.161076
+42,ResNet-20,MobileNetV2,Refit,483,18,88,150,250,0.16441
+42,MobileNetV2,ResNet-20,Low confidence,483,14,76,140,257,0.153668
+42,MobileNetV2,ResNet-20,Six-view entropy,483,15,66,153,268,0.158156
+42,MobileNetV2,ResNet-20,Transfer,483,21,87,158,268,0.169774
+42,MobileNetV2,ResNet-20,New scaler,483,20,87,157,259,0.169502
+42,MobileNetV2,ResNet-20,Refit,483,21,87,151,266,0.163179
+43,ResNet-20,MobileNetV2,Low confidence,498,21,78,142,252,0.150048
+43,ResNet-20,MobileNetV2,Six-view entropy,498,13,74,151,262,0.156186
+43,ResNet-20,MobileNetV2,Transfer,498,24,89,159,281,0.177776
+43,ResNet-20,MobileNetV2,New scaler,498,23,90,159,282,0.177234
+43,ResNet-20,MobileNetV2,Refit,498,20,83,164,268,0.169431
+43,MobileNetV2,ResNet-20,Low confidence,498,14,76,133,254,0.147903
+43,MobileNetV2,ResNet-20,Six-view entropy,498,17,68,153,269,0.159909
+43,MobileNetV2,ResNet-20,Transfer,498,19,88,159,285,0.169033
+43,MobileNetV2,ResNet-20,New scaler,498,18,87,161,283,0.169268
+43,MobileNetV2,ResNet-20,Refit,498,20,84,166,285,0.172283
+44,ResNet-20,MobileNetV2,Low confidence,488,20,91,151,258,0.163984
+44,ResNet-20,MobileNetV2,Six-view entropy,488,16,80,163,267,0.166067
+44,ResNet-20,MobileNetV2,Transfer,488,17,100,167,269,0.172531
+44,ResNet-20,MobileNetV2,New scaler,488,18,100,169,273,0.173487
+44,ResNet-20,MobileNetV2,Refit,488,19,95,167,260,0.174328
+44,MobileNetV2,ResNet-20,Low confidence,488,13,72,138,253,0.147086
+44,MobileNetV2,ResNet-20,Six-view entropy,488,15,64,153,268,0.156789
+44,MobileNetV2,ResNet-20,Transfer,488,15,86,163,255,0.168681
+44,MobileNetV2,ResNet-20,New scaler,488,16,92,162,255,0.167536
+44,MobileNetV2,ResNet-20,Refit,488,16,77,155,274,0.158828
+45,ResNet-20,MobileNetV2,Low confidence,496,18,86,157,265,0.15862
+45,ResNet-20,MobileNetV2,Six-view entropy,496,12,81,163,270,0.165226
+45,ResNet-20,MobileNetV2,Transfer,496,19,89,166,276,0.175058
+45,ResNet-20,MobileNetV2,New scaler,496,19,90,165,277,0.174829
+45,ResNet-20,MobileNetV2,Refit,496,23,102,172,253,0.186328
+45,MobileNetV2,ResNet-20,Low confidence,496,13,78,146,258,0.152932
+45,MobileNetV2,ResNet-20,Six-view entropy,496,16,72,156,267,0.161295
+45,MobileNetV2,ResNet-20,Transfer,496,22,90,161,267,0.172205
+45,MobileNetV2,ResNet-20,New scaler,496,22,90,165,266,0.172376
+45,MobileNetV2,ResNet-20,Refit,496,17,81,159,277,0.162932
+46,ResNet-20,MobileNetV2,Low confidence,481,19,80,139,248,0.148933
+46,ResNet-20,MobileNetV2,Six-view entropy,481,12,74,147,263,0.155539
+46,ResNet-20,MobileNetV2,Transfer,481,23,92,161,265,0.174482
+46,ResNet-20,MobileNetV2,New scaler,481,22,90,160,269,0.173555
+46,ResNet-20,MobileNetV2,Refit,481,24,87,163,256,0.169014
+46,MobileNetV2,ResNet-20,Low confidence,481,15,75,131,247,0.148363
+46,MobileNetV2,ResNet-20,Six-view entropy,481,17,68,151,259,0.158853
+46,MobileNetV2,ResNet-20,Transfer,481,21,86,159,270,0.172816
+46,MobileNetV2,ResNet-20,New scaler,481,23,85,154,266,0.172565
+46,MobileNetV2,ResNet-20,Refit,481,24,88,157,272,0.1776
+47,ResNet-20,MobileNetV2,Low confidence,495,18,88,150,258,0.155687
+47,ResNet-20,MobileNetV2,Six-view entropy,495,12,81,155,262,0.160213
+47,ResNet-20,MobileNetV2,Transfer,495,23,100,158,258,0.175626
+47,ResNet-20,MobileNetV2,New scaler,495,24,100,158,255,0.176724
+47,ResNet-20,MobileNetV2,Refit,495,23,100,165,249,0.176359
+47,MobileNetV2,ResNet-20,Low confidence,495,14,80,143,264,0.156031
+47,MobileNetV2,ResNet-20,Six-view entropy,495,17,75,160,273,0.16489
+47,MobileNetV2,ResNet-20,Transfer,495,20,88,170,278,0.17508
+47,MobileNetV2,ResNet-20,New scaler,495,19,88,171,264,0.174566
+47,MobileNetV2,ResNet-20,Refit,495,24,89,169,257,0.174502
+48,ResNet-20,MobileNetV2,Low confidence,492,19,88,157,262,0.16161
+48,ResNet-20,MobileNetV2,Six-view entropy,492,15,76,159,269,0.165148
+48,ResNet-20,MobileNetV2,Transfer,492,24,96,164,274,0.180785
+48,ResNet-20,MobileNetV2,New scaler,492,23,97,162,278,0.180526
+48,ResNet-20,MobileNetV2,Refit,492,21,101,166,272,0.183582
+48,MobileNetV2,ResNet-20,Low confidence,492,15,79,148,258,0.155572
+48,MobileNetV2,ResNet-20,Six-view entropy,492,18,68,162,279,0.167072
+48,MobileNetV2,ResNet-20,Transfer,492,19,98,168,285,0.178248
+48,MobileNetV2,ResNet-20,New scaler,492,19,96,168,283,0.177979
+48,MobileNetV2,ResNet-20,Refit,492,19,91,161,288,0.180946
+49,ResNet-20,MobileNetV2,Low confidence,475,18,88,145,250,0.154064
+49,ResNet-20,MobileNetV2,Six-view entropy,475,14,76,155,264,0.157529
+49,ResNet-20,MobileNetV2,Transfer,475,19,92,163,247,0.170783
+49,ResNet-20,MobileNetV2,New scaler,475,19,93,162,248,0.171638
+49,ResNet-20,MobileNetV2,Refit,475,27,98,167,245,0.176687
+49,MobileNetV2,ResNet-20,Low confidence,475,15,81,140,256,0.153539
+49,MobileNetV2,ResNet-20,Six-view entropy,475,18,69,155,263,0.163456
+49,MobileNetV2,ResNet-20,Transfer,475,24,96,163,251,0.177751
+49,MobileNetV2,ResNet-20,New scaler,475,24,98,164,251,0.177412
+49,MobileNetV2,ResNet-20,Refit,475,23,91,163,256,0.174282
+50,ResNet-20,MobileNetV2,Low confidence,482,18,79,146,256,0.153216
+50,ResNet-20,MobileNetV2,Six-view entropy,482,12,79,153,260,0.15997
+50,ResNet-20,MobileNetV2,Transfer,482,25,93,159,271,0.179347
+50,ResNet-20,MobileNetV2,New scaler,482,25,93,161,269,0.179106
+50,ResNet-20,MobileNetV2,Refit,482,27,96,161,257,0.184589
+50,MobileNetV2,ResNet-20,Low confidence,482,16,69,131,254,0.150785
+50,MobileNetV2,ResNet-20,Six-view entropy,482,18,72,154,263,0.163318
+50,MobileNetV2,ResNet-20,Transfer,482,27,91,164,271,0.179164
+50,MobileNetV2,ResNet-20,New scaler,482,27,90,162,270,0.17965
+50,MobileNetV2,ResNet-20,Refit,482,27,86,156,278,0.175451
+51,ResNet-20,MobileNetV2,Low confidence,476,19,87,151,251,0.157028
+51,ResNet-20,MobileNetV2,Six-view entropy,476,14,79,160,259,0.162527
+51,ResNet-20,MobileNetV2,Transfer,476,22,102,161,254,0.179157
+51,ResNet-20,MobileNetV2,New scaler,476,21,97,161,256,0.17893
+51,ResNet-20,MobileNetV2,Refit,476,26,94,166,248,0.178426
+51,MobileNetV2,ResNet-20,Low confidence,476,16,81,140,246,0.152896
+51,MobileNetV2,ResNet-20,Six-view entropy,476,18,72,155,259,0.160065
+51,MobileNetV2,ResNet-20,Transfer,476,22,92,157,261,0.175256
+51,MobileNetV2,ResNet-20,New scaler,476,23,94,156,257,0.175623
+51,MobileNetV2,ResNet-20,Refit,476,23,92,159,264,0.176073

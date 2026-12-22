@@ -1,12 +1,23 @@
 # Label Triage
 
-A reviewer can inspect 400 of 8,000 photos. Which ones should go first?
+[Кратко на русском · PDF, 1 страница](docs/overview-ru.pdf)   ·   [Study design](docs/transfer.md)   ·   [Annotation budget](docs/annotation-budget.md)
 
-This experiment predicts where people are likely to disagree about a photo's class. On a held-out CIFAR-10H pool, a logistic regression found **87 disputed photos in 400 reviews**, compared with **76** for low classifier confidence and **24.15** expected from random selection. At 800 reviews a simpler rule edged ahead.
+A reviewer can inspect 400 of 8,000 photos. Can a model identify the ones that people will label differently? **Label Triage** learns from human votes on CIFAR-10H. The image classifier stays frozen. A separate logistic regression ranks the photos for review.
 
-**Can we cut the number of predictions?** A [two-stage queue](#spend-the-extra-predictions-selectively) also found 87 disputes in the first 400. It used **16,000** ResNet predictions on the review pool, compared with **48,000** for the full queue. The two queues disagreed on 36 of their picks.
+**Changing the classifier left the total unchanged and replaced most of the disputed photos.** On the main split, ResNet-20 and MobileNetV2 each surfaced 87 disputes in 400 reviews with the same ranking model. Only 34 disputes appeared on both lists. On this split, low confidence alone found 76 using ResNet-20 and 89 using MobileNetV2. A random queue would average 24.15.
 
-![Share of disputed photos found versus review budget for three ranking methods and the random expectation](report/recall.png)
+![Overlap of disputed photos when switching between two frozen classifiers](report/transfer.png)
+
+## Experiments
+
+| Question | Finding | Reproduce |
+| --- | --- | --- |
+| [How should we spend 10,000 human votes?](docs/annotation-budget.md) | Five votes on each of 2,000 photos averaged 85.15 hits. Forty on each of 250 averaged 78.57 using the same threshold target. | `python annotation_budget.py` |
+| [Does the ranking survive a new classifier?](docs/transfer.md) | On MobileNetV2, keeping the ResNet ranker found 94.0 disputes on average. Refitting it found 94.4. | `python mobile.py` then `python transfer.py` |
+| [What if we combine the lists?](docs/transfer.md#can-the-two-queues-help-each-other) | Alternating between queues raised the mean to 95.5, at twice the prediction cost. | `python fusion.py` |
+| [Can we skip most of the extra views?](#spend-the-extra-predictions-selectively) | A two-stage queue found 87 disputes on the main split with 16,000 predictions versus 48,000. | `python run_cascade.py` |
+
+All counts above use 400 reviews. Averages cover ten overlapping image splits. The vote allocation study also repeats the training vote draw ten times per split. This is a retrospective simulation. Disagreement can reflect genuine ambiguity, a label issue or a mix of both.
 
 ## Run it locally
 
@@ -34,7 +45,11 @@ python inbox.py --folder ./photos --take 20
 
 Inspect `local/inbox.html` or `local/inbox.csv`. The model sees a 32 × 32 crop and recognizes the ten CIFAR classes. The score determines order. Its calibration and transfer to other domains have not been evaluated.
 
+The experiment commands above use the local benchmark cache, except the standalone cascade. Fusion additionally needs the MobileNetV2 cache. The [checkpoint audit](docs/transfer.md) documents a 0.24 percentage point difference from the published MobileNetV2 accuracy.
+
 ## Results
+
+![Recall as the review budget grows on the ResNet-20 baseline](report/recall.png)
 
 A photo is **disputed** if the most popular class gets **strictly less than 80%** of valid votes. This is a working definition for prioritizing review. People can disagree even when the original label is perfectly reasonable.
 

@@ -1,0 +1,5 @@
+before,after,reviews,replaced,gained,lost,net,recall_delta_pp,ci95_low_pp,ci95_high_pp
+resnet,mean_rank,400,148,32,33,-1,-0.207,-3.043,2.778
+resnet,alternate,400,136,29,26,3,0.621,-2.308,3.151
+mobile,mean_rank,400,143,27,28,-1,-0.207,-2.929,2.724
+mobile,alternate,400,141,31,28,3,0.621,-2.43,3.247
